@@ -1,0 +1,12 @@
+{
+  "label": "bridge-03",
+  "port": 8903,
+  "login_url": "http://127.0.0.1:8903/login",
+  "http_status": 200,
+  "checks": [
+    "含登录相关文案",
+    "含密码表单线索"
+  ],
+  "passed": true,
+  "checked_at": "2026-11-28T19:35:53+08:00"
+}
