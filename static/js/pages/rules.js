@@ -22,6 +22,7 @@ async function main() {
     </div>
     <div class="panel">
       <h2>桥规</h2>
+      <p class="导语">「最低证明长度」带硬闸：只能抬高，不能压到 32 字符以下；短见证一律判「见证不足」。</p>
       <p class="提示" id="msg"></p>
       <table><thead><tr><th>键</th><th>值</th><th>说明</th><th></th></tr></thead><tbody id="tb"></tbody></table>
     </div>`;

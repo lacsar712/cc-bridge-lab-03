@@ -65,8 +65,36 @@ CREATE TABLE IF NOT EXISTS 证明单 (
   状态 TEXT NOT NULL,
   核验于 TEXT NOT NULL,
   备注 TEXT NOT NULL DEFAULT '',
+  达标 INTEGER NOT NULL DEFAULT 0,
   FOREIGN KEY (锁定编号) REFERENCES 锁定收据(编号)
 );
+
+-- 短见证影：只读归档。指纹冻结，重复提交不再新增；UPDATE/DELETE 由触发器拒绝。
+CREATE TABLE IF NOT EXISTS 短见证影 (
+  编号 TEXT PRIMARY KEY,
+  锁定编号 TEXT NOT NULL,
+  见证指纹 TEXT NOT NULL UNIQUE,
+  见证长度 INTEGER NOT NULL,
+  最短 INTEGER NOT NULL,
+  默克尔根 TEXT NOT NULL,
+  核验人 TEXT NOT NULL,
+  状态 TEXT NOT NULL,
+  达标 INTEGER NOT NULL DEFAULT 0,
+  核验于 TEXT NOT NULL,
+  FOREIGN KEY (锁定编号) REFERENCES 锁定收据(编号)
+);
+
+CREATE TRIGGER IF NOT EXISTS 短见证影_拒改
+BEFORE UPDATE ON 短见证影
+BEGIN
+  SELECT RAISE(ABORT, '短见证影是只读归档');
+END;
+
+CREATE TRIGGER IF NOT EXISTS 短见证影_拒删
+BEFORE DELETE ON 短见证影
+BEGIN
+  SELECT RAISE(ABORT, '短见证影是只读归档');
+END;
 
 CREATE TABLE IF NOT EXISTS 铸入账 (
   编号 TEXT PRIMARY KEY,
@@ -127,6 +155,13 @@ def 建表(conn: sqlite3.Connection | None = None) -> None:
         conn = 连接()
     assert conn is not None
     conn.executescript(SCHEMA)
+    # 旧库补列：证明单.达标。历史里有足够长的通过单回填为达标，短见证不得回填。
+    列 = {r[1] for r in conn.execute("PRAGMA table_info(证明单)").fetchall()}
+    if "达标" not in 列:
+        conn.execute("ALTER TABLE 证明单 ADD COLUMN 达标 INTEGER NOT NULL DEFAULT 0")
+    conn.execute(
+        "UPDATE 证明单 SET 达标=1 WHERE 状态='通过' AND 达标=0 AND length(见证摘要)>=32"
+    )
     conn.commit()
     if own:
         conn.close()

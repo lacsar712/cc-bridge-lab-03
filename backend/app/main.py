@@ -193,6 +193,12 @@ def api_proofs(request: web.Request):
 
 
 @_safe
+def api_proof_shadows(request: web.Request):
+    """短见证影（只读归档），与正式证明单分开查。"""
+    return {"列表": 证明服.影列表(request.rel_url.query.get("锁定编号"))}
+
+
+@_safe
 def api_proof_verify(request: web.Request, body: dict):
     账号 = _账号(request)
     return 证明服.核验(body, 账号)
@@ -256,7 +262,10 @@ def api_rules(request: web.Request):
 
 @_safe
 def api_rule_set(request: web.Request, body: dict):
-    return 桥规服.改(str(body.get("键", "")), str(body.get("值", "")))
+    键 = str(body.get("键", ""))
+    if 键.strip() == "最低证明长度":
+        return 桥规服.设最低证明长度(body.get("值", ""))
+    return 桥规服.改(键, str(body.get("值", "")))
 
 
 @_safe
@@ -290,6 +299,7 @@ def 创建应用() -> web.Application:
     app.router.add_post("/api/locks/fixture", api_lock_fixture)
     app.router.add_post("/api/locks/note", api_lock_note)
     app.router.add_get("/api/proofs", api_proofs)
+    app.router.add_get("/api/proofs/shadows", api_proof_shadows)
     app.router.add_post("/api/proofs/verify", api_proof_verify)
     app.router.add_get("/api/mints", api_mints)
     app.router.add_post("/api/mints", api_mint_add)

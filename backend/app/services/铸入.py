@@ -6,6 +6,7 @@ import uuid
 from app.db import 连接
 from app.services import 走廊 as 走廊服
 from app.services import 桥规 as 规
+from app.services import 证明 as 证明服
 from app.services import 锁定 as 锁定服
 from app.services import 校验 as 校
 from app.services.时间 import 此刻
@@ -40,6 +41,9 @@ def 记账(payload: dict) -> dict:
     锁定编号 = str(payload.get("锁定编号", "")).strip()
     lock = 锁定服.取(锁定编号)
     if 规.是否开启("铸入须先证明", True):
+        # 只认正式账的达标证明集合；短见证影永不进这条读边。
+        if not 证明服.达标通过(锁定编号):
+            raise ValueError("该锁定没有达标证明，不可铸入")
         校.断言锁定可铸(lock["状态"])
     elif lock["状态"] not in ("已证", "待证"):
         raise ValueError(f"状态 {lock['状态']} 不可铸入")

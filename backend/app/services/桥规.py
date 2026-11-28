@@ -3,6 +3,9 @@ from __future__ import annotations
 
 from app.db import 连接
 
+# 见证长度硬闸：桥规只能抬高、不能压低。脏配置/旧库一律按此下限当场拒。
+见证硬闸 = 32
+
 
 def 列表() -> list[dict]:
     conn = 连接()
@@ -56,3 +59,19 @@ def 整值(键: str, 默认: int) -> int:
         return int(m.get(键, 默认))
     except (TypeError, ValueError):
         return 默认
+
+
+def 见证最短() -> int:
+    """当前生效的见证最短长度：配置值与硬闸取大。"""
+    return max(见证硬闸, 整值("最低证明长度", 见证硬闸))
+
+
+def 设最低证明长度(value: str | int) -> dict:
+    """写「最低证明长度」，不得低于硬闸。"""
+    try:
+        数 = int(str(value).strip())
+    except (TypeError, ValueError) as exc:
+        raise ValueError("最低证明长度必须是整数") from exc
+    if 数 < 见证硬闸:
+        raise ValueError(f"最低证明长度不得低于硬闸 {见证硬闸} 字符")
+    return 改("最低证明长度", str(数))

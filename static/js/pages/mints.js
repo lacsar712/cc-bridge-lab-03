@@ -18,6 +18,14 @@ async function refresh() {
       <td>${esc(r.铸入于)}</td>
       <td>${r.状态 === "已铸入" ? `<button class="次" data-void="${esc(r.编号)}">作废</button>` : ""}</td>
     </tr>`).join("") || "<tr><td colspan=7>暂无</td></tr>";
+  const shadows = (await api("/api/proofs/shadows")).列表.filter((s) => s.达标 !== 1);
+  document.getElementById("shadow").innerHTML = shadows.map((r) => `
+    <tr>
+      <td>${esc(r.锁定编号)}</td>
+      <td>${esc(r.见证长度)} / ${esc(r.最短)}</td>
+      <td>${badge("不足", window.__状态色)}</td>
+      <td>${esc(r.核验于)}</td>
+    </tr>`).join("") || "<tr><td colspan=4>没有短见证影挡路</td></tr>";
 }
 
 async function main() {
@@ -38,6 +46,9 @@ async function main() {
     </div>
     <div class="panel"><h2>铸入账</h2>
       <table><thead><tr><th>编号</th><th>锁定</th><th>目标哈希</th><th>金额</th><th>状态</th><th>时间</th><th>操作</th></tr></thead><tbody id="tb"></tbody></table>
+    </div>
+    <div class="panel"><h2>短见证影挡路（只读归档 · 不可铸入）</h2>
+      <table><thead><tr><th>锁定</th><th>长度 / 门槛</th><th>状态</th><th>核验于</th></tr></thead><tbody id="shadow"></tbody></table>
     </div>`;
   document.getElementById("ready").onclick = (ev) => {
     const btn = ev.target.closest("button[data-id]");
